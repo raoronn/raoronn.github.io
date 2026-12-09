@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>เล่าหลอน | ฟังได้ แต่อย่าหันหลัง</title>
+<meta name="description" content="เล่าหลอน — เรื่องผีแอนิเมชัน ฟังได้ แต่อย่าหันหลัง รวมทุกช่องทาง YouTube, TikTok, Facebook และ Instagram" />
+<link rel="icon" type="image/jpeg" href="./logo.jpg" />
+<meta property="og:image" content="https://raoronn.github.io/logo.jpg" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Kanit:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0c0a0d;
+    --paper: #e8dfd0;
+    --paper-2: #dfd4c0;
+    --ink: #1b1714;
+    --ink-soft: #594f45;
+    --crimson: #c82828;
+    --crimson-dark: #931919;
+    --gold: #eab308;
+    --border-dark: #221d1a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; min-height: 100%; }
+  body {
+    font-family: 'IBM Plex Sans Thai', 'Segoe UI', Tahoma, sans-serif;
+    background: radial-gradient(circle at 50% 0%, #2a101d 0%, #120911 48%, #070508 100%);
+    color: #f4efe8;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  .bg-blur {
+    position: fixed;
+    inset: -24px;
+    background: url('./logo.jpg') center top / cover no-repeat;
+    filter: blur(26px) brightness(0.26) saturate(1.15);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  #rainCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.42;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 456px;
+    margin: 0 auto;
+    padding: 20px 16px 56px;
+  }
+
+  .hero-wrap {
+    position: relative;
+    margin-bottom: 54px;
+  }
+  .banner {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 2.5px solid #2b2320;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.68);
+    background: #141114;
+  }
+  .banner svg { width: 100%; height: 100%; display: block; }
+
+  .avatar-ring {
+    position: absolute;
+    left: 50%;
+    bottom: -52px;
+    transform: translateX(-50%);
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    background: #140b10;
+    border: 3.5px solid #e7d7c5;
+    box-shadow: 0 0 0 4px rgba(185, 28, 28, 0.35), 0 12px 28px rgba(0,0,0,0.8);
+    overflow: hidden;
+  }
+  .avatar-ring img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .brand-head {
+    text-align: center;
+    margin-bottom: 22px;
+  }
+  .brand-title {
+    font-family: 'Kanit', sans-serif;
+    font-size: 40px;
+    font-weight: 800;
+    margin: 0;
+    line-height: 1.1;
+    letter-spacing: 0.5px;
+    color: #fff6ec;
+    text-shadow: 0 4px 0 #9f1b1b, 0 10px 24px rgba(200,40,40,0.45);
+  }
+  .tagline-pill {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 5px 16px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #d63232, #a81c1c);
+    color: #fff8f0;
+    font-size: 13.5px;
+    font-weight: 600;
+    box-shadow: 0 4px 14px rgba(200,40,40,0.35);
+    border: 1px solid rgba(255,220,200,0.22);
+  }
+
+  /* Quick Playlist CTA (Feature 3) */
+  .playlist-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+  .pl-btn {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 13px 13px;
+    border-radius: 15px;
+    text-decoration: none;
+    color: #fff6ec;
+    background: linear-gradient(145deg, #271718, #161013);
+    border: 2px solid #4d2626;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+    transition: transform .14s ease, border-color .14s ease;
+  }
+  .pl-btn:hover { transform: translateY(-2px); border-color: #ef4444; }
+  .pl-btn.alt {
+    background: linear-gradient(145deg, #1b1822, #121017);
+    border-color: #352e45;
+  }
+  .pl-btn.alt:hover { border-color: #a855f7; }
+  .pl-top { font-family: 'Kanit', sans-serif; font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .pl-sub { font-size: 12px; color: #cbbdb0; }
+
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 24px 4px 10px;
+  }
+  .sec-head h2 {
+    margin: 0;
+    font-family: 'Kanit', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff3e4;
+  }
+  .sec-head span {
+    font-size: 12.5px;
+    color: #d7b78c;
+  }
+
+  .paper-card {
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: 18px;
+    padding: 12px;
+    border: 2.5px solid var(--border-dark);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.55);
+  }
+
+  .social-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .social-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 13px;
+    border-radius: 13px;
+    background: #f5efe4;
+    border: 2px solid #2b231e;
+    text-decoration: none;
+    color: var(--ink);
+    transition: transform .14s ease, background .14s ease, box-shadow .14s ease;
+    box-shadow: 0 3px 0 #2b231e;
+  }
+  .social-item:hover {
+    transform: translateY(-2px);
+    background: #fffaf0;
+    box-shadow: 0 5px 0 #2b231e;
+  }
+  .social-left {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+  }
+  .icon-box {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border: 1.5px solid #221d1a;
+  }
+  .ic-yt { background: #dc2626; color: #fff; }
+  .ic-tt { background: #111111; color: #fff; }
+  .ic-fb { background: #1d4ed8; color: #fff; }
+  .ic-ig { background: linear-gradient(135deg, #f59e0b, #ec4899, #8b5cf6); color: #fff; }
+
+  .s-name { font-weight: 700; font-size: 15px; line-height: 1.2; }
+  .s-handle { font-size: 12.5px; color: var(--ink-soft); margin-top: 2px; }
+  .follow-pill {
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: #1d1816;
+    color: #fff6ec;
+    white-space: nowrap;
+  }
+
+  /* Episodes horizontal scroller */
+  .ep-track {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding: 4px 2px 10px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+    scrollbar-color: #5b4840 transparent;
+  }
+  .ep-card {
+    flex: 0 0 218px;
+    scroll-snap-align: start;
+    background: #171316;
+    border: 2px solid #312726;
+    border-radius: 14px;
+    overflow: hidden;
+    text-decoration: none;
+    color: #f6efe7;
+    transition: transform .15s ease, border-color .15s ease;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+  }
+  .ep-card:hover { transform: translateY(-3px); border-color: #c82828; }
+  .ep-thumb { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #0d0b0d; overflow: hidden; }
+  .ep-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ep-badge {
+    position: absolute; top: 8px; left: 8px;
+    background: rgba(16, 12, 14, 0.88);
+    border: 1px solid rgba(239, 68, 68, 0.6);
+    color: #ffd7c2;
+    font-family: 'Kanit', sans-serif;
+    font-size: 11px; font-weight: 700;
+    padding: 2px 8px; border-radius: 7px;
+  }
+  .ep-body { padding: 10px 11px 12px; }
+  .ep-title {
+    font-size: 13.5px; font-weight: 600; line-height: 1.35;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 36px;
+  }
+
+  /* Submit Story Box (Feature 2) */
+  .story-box {
+    margin-top: 22px;
+    padding: 16px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #271517, #160f12);
+    border: 2px solid #592527;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.5);
+  }
+  .story-box h3 { margin: 0; font-family: 'Kanit', sans-serif; font-size: 18px; color: #fff4ea; }
+  .story-box p { margin: 6px 0 14px; font-size: 13px; color: #d5c5b8; line-height: 1.5; }
+  .btn-crimson {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 12px;
+    border: 2px solid #1c1414;
+    background: linear-gradient(180deg, #dc2626, #a81b1b);
+    color: #fff;
+    font-family: 'Kanit', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #1c1414;
+    transition: transform .12s ease;
+  }
+  .btn-crimson:hover { filter: brightness(1.06); transform: translateY(-1px); }
+
+  /* Affiliate Section (Feature 5) */
+  .aff-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .aff-card {
+    background: #171316;
+    border: 2px solid #2e2628;
+    border-radius: 14px;
+    padding: 12px;
+    text-decoration: none;
+    color: #f4efe8;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .aff-card:hover { border-color: #eab308; }
+  .aff-empty {
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: #151215;
+    border: 1.5px dashed #3d3336;
+    color: #b5a79b;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .tag-soon {
+    font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+    background: rgba(234,179,8,0.14); color: #fde047; border: 1px solid rgba(234,179,8,0.35);
+    white-space: nowrap;
+  }
+
+  /* Contact card */
+  .contact-card {
+    margin-top: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 15px 16px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #21191a, #161113);
+    border: 2px solid #3a2b2a;
+    text-decoration: none;
+    color: #f6efe7;
+    transition: border-color .15s ease, transform .15s ease;
+  }
+  .contact-card:hover { border-color: #d63232; transform: translateY(-2px); }
+  .contact-title { font-family: 'Kanit', sans-serif; font-size: 15.5px; font-weight: 700; }
+  .contact-sub { font-size: 12.5px; color: #c7b8ac; margin-top: 2px; }
+  .chev { font-size: 22px; color: #d63232; font-weight: 700; }
+
+  /* Stats panel (visible when ?stats=1) */
+  .stats-box {
+    display: none;
+    margin-top: 22px;
+    padding: 14px;
+    border-radius: 14px;
+    background: #12151e;
+    border: 1.5px solid #2b354d;
+    font-size: 12.5px;
+  }
+  .stats-box.show { display: block; }
+  .stats-box h4 { margin: 0 0 8px; color: #93c5fd; font-size: 14px; }
+  .stats-row { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #1f2738; }
+
+  footer {
+    text-align: center;
+    margin-top: 32px;
+    font-size: 12.5px;
+    color: #9e8f84;
+  }
+  footer .warn { color: #d7b78c; font-weight: 500; margin-bottom: 6px; }
+
+  /* Modal for Submit Story */
+  dialog {
+    background: #171316;
+    color: #f4efe8;
+    border: 2px solid #4a2a2a;
+    border-radius: 18px;
+    padding: 20px;
+    width: min(420px, 92vw);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+  }
+  dialog::backdrop { background: rgba(0,0,0,0.72); }
+  dialog h3 { margin: 0 0 4px; font-family: 'Kanit', sans-serif; font-size: 20px; }
+  dialog .hint { font-size: 12.5px; color: #b8a99d; margin-bottom: 14px; }
+  .f-row { margin-bottom: 11px; }
+  .f-row label { display: block; font-size: 12.5px; color: #d8c8bc; margin-bottom: 4px; }
+  .f-row input, .f-row textarea {
+    width: 100%;
+    padding: 9px 11px;
+    border-radius: 10px;
+    border: 1.5px solid #382c2c;
+    background: #0e0b0d;
+    color: #fff;
+    font-family: inherit;
+    font-size: 13.5px;
+  }
+  .f-row textarea { min-height: 110px; resize: vertical; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+  .btn-ghost {
+    padding: 9px 14px; border-radius: 10px; border: 1.5px solid #3a2e2e;
+    background: transparent; color: #d8c8bc; cursor: pointer; font-weight: 600;
+  }
+  .toast {
+    display: none;
+    margin-top: 10px;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: rgba(34,197,94,0.14);
+    border: 1px solid rgba(34,197,94,0.4);
+    color: #86efac;
+    font-size: 12.5px;
+  }
+
+  @keyframes flicker {
+    0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% { opacity: 1; }
+    20%, 24%, 55% { opacity: 0.45; }
+  }
+  .neon-flicker { animation: flicker 5.5s infinite; }
+</style>
+</head>
+<body>
+<div class="bg-blur" aria-hidden="true"></div>
+<canvas id="rainCanvas"></canvas>
+
+<main class="container">
+  <div class="hero-wrap">
+    <div class="banner" aria-label="ฉากบ้านไม้กลางคืน เล่าหลอน">
+      <svg viewBox="0 0 800 450" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0b0c12"/>
+            <stop offset="65%" stop-color="#19161d"/>
+            <stop offset="100%" stop-color="#221918"/>
+          </linearGradient>
+          <radialGradient id="lampGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#facc15" stop-opacity="0.65"/>
+            <stop offset="55%" stop-color="#f59e0b" stop-opacity="0.16"/>
+            <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="neonGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ef4444" stop-opacity="0.55"/>
+            <stop offset="100%" stop-color="#ef4444" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="800" height="450" fill="url(#sky)"/>
+        <circle cx="135" cy="92" r="34" fill="#d9d2c0" opacity="0.22"/>
+        <circle cx="135" cy="92" r="24" fill="#efe7d4" opacity="0.28"/>
+        <path d="M0 320 Q60 220 120 290 Q170 210 230 310 L230 450 L0 450 Z" fill="#0d0e11"/>
+        <path d="M580 310 Q650 200 720 285 Q765 230 800 295 L800 450 L580 450 Z" fill="#0d0e11"/>
+        <polygon points="180,178 400,98 620,178" fill="#171314" stroke="#080708" stroke-width="5"/>
+        <rect x="208" y="176" width="384" height="234" fill="#251d19" stroke="#080708" stroke-width="5"/>
+        <g stroke="#18120f" stroke-width="2" opacity="0.7">
+          <line x1="210" y1="205" x2="590" y2="205"/><line x1="210" y1="234" x2="590" y2="234"/>
+          <line x1="210" y1="263" x2="590" y2="263"/><line x1="210" y1="292" x2="590" y2="292"/>
+          <line x1="210" y1="321" x2="590" y2="321"/><line x1="210" y1="350" x2="590" y2="350"/>
+          <line x1="210" y1="379" x2="590" y2="379"/>
+        </g>
+        <ellipse cx="400" cy="110" rx="135" ry="44" fill="url(#neonGlow)" class="neon-flicker"/>
+        <rect x="305" y="78" width="190" height="52" rx="8" fill="#190c0c" stroke="#451a1a" stroke-width="4"/>
+        <text x="400" y="114" text-anchor="middle" font-family="Kanit, sans-serif" font-size="30" font-weight="800" fill="#ff4d4d" class="neon-flicker">เล่าหลอน</text>
+        <rect x="248" y="198" width="84" height="72" rx="4" fill="#0d0c10" stroke="#0a0808" stroke-width="4"/>
+        <rect x="468" y="198" width="84" height="72" rx="4" fill="#3a2f19" stroke="#0a0808" stroke-width="4"/>
+        <circle cx="510" cy="236" r="14" fill="#120f10"/>
+        <path d="M490 270 Q510 246 530 270 Z" fill="#120f10"/>
+        <circle cx="505" cy="234" r="2.6" fill="#fff7e6"/>
+        <circle cx="515" cy="234" r="2.6" fill="#fff7e6"/>
+        <line x1="290" y1="198" x2="290" y2="270" stroke="#1b1411" stroke-width="4"/>
+        <line x1="248" y1="234" x2="332" y2="234" stroke="#1b1411" stroke-width="4"/>
+        <line x1="510" y1="198" x2="510" y2="270" stroke="#1b1411" stroke-width="4"/>
+        <line x1="468" y1="234" x2="552" y2="234" stroke="#1b1411" stroke-width="4"/>
+        <ellipse cx="400" cy="296" rx="110" ry="90" fill="url(#lampGlow)"/>
+        <rect x="356" y="294" width="88" height="116" rx="4" fill="#141010" stroke="#080708" stroke-width="4"/>
+        <circle cx="430" cy="354" r="4.5" fill="#d4a759"/>
+        <circle cx="400" cy="282" r="7" fill="#fef08a"/>
+        <rect x="0" y="406" width="800" height="44" fill="#100e10"/>
+        <ellipse cx="400" cy="428" rx="130" ry="9" fill="#f59e0b" opacity="0.12"/>
+      </svg>
+    </div>
+
+    <div class="avatar-ring" aria-label="โลโก้ เล่าหลอน">
+      <img src="./logo.jpg" alt="โลโก้ เล่าหลอน" />
+    </div>
+  </div>
+
+  <header class="brand-head">
+    <h1 class="brand-title">เล่าหลอน</h1>
+    <div class="tagline-pill">ฟังได้ แต่อย่าหันหลัง</div>
+  </header>
+
+  <!-- Feature 3: ฟังยาวก่อนนอน (Playlist) -->
+  <section class="playlist-grid">
+    <a class="pl-btn" id="btnMarathon" data-track="playlist_marathon" href="#" target="_blank" rel="noreferrer">
+      <div class="pl-top">▶ ฟังยาวก่อนนอน</div>
+      <div class="pl-sub">เล่นรวดเดียว 11 ตอนเต็ม</div>
+    </a>
+    <a class="pl-btn alt" data-track="playlist_shorts" href="https://www.youtube.com/@raoron/shorts" target="_blank" rel="noreferrer">
+      <div class="pl-top">⚡ เรื่องหลอนสั้น 1 นาที</div>
+      <div class="pl-sub">รวม Shorts จบไว หลอนทันที</div>
+    </a>
+  </section>
+
+  <!-- Social Channels -->
+  <div class="sec-head">
+    <h2>ติดตามได้ทุกช่องทาง</h2>
+    <span>เปิดฟังได้ทุกคืน</span>
+  </div>
+  <section class="paper-card">
+    <div class="social-list">
+      <a class="social-item" data-track="social_youtube" href="https://www.youtube.com/@raoron" target="_blank" rel="noreferrer">
+        <div class="social-left">
+          <div class="icon-box ic-yt">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+          </div>
+          <div>
+            <div class="s-name">YouTube (คลิปเต็ม + Shorts)</div>
+            <div class="s-handle">@raoron</div>
+          </div>
+        </div>
+        <span class="follow-pill">ติดตาม</span>
+      </a>
+
+      <a class="social-item" data-track="social_tiktok" href="https://www.tiktok.com/@raoronn" target="_blank" rel="noreferrer">
+        <div class="social-left">
+          <div class="icon-box ic-tt">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M19.6 6.7a4.8 4.8 0 0 1-3.8-4.7h-3.4v13.2a2.9 2.9 0 1 1-2-2.7V9a6.3 6.3 0 1 0 5.4 6.2V8.6a8.2 8.2 0 0 0 4.8 1.5V6.7h-1z"/></svg>
+          </div>
+          <div>
+            <div class="s-name">TikTok</div>
+            <div class="s-handle">@raoronn</div>
+          </div>
+        </div>
+        <span class="follow-pill">ติดตาม</span>
+      </a>
+
+      <a class="social-item" data-track="social_facebook" href="https://www.facebook.com/people/%E0%B9%80%E0%B8%A5%E0%B9%88%E0%B8%B2%E0%B8%AB%E0%B8%A5%E0%B8%AD%E0%B8%99/61584634582896/" target="_blank" rel="noreferrer">
+        <div class="social-left">
+          <div class="icon-box ic-fb">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg>
+          </div>
+          <div>
+            <div class="s-name">เพจ Facebook</div>
+            <div class="s-handle">เล่าหลอน</div>
+          </div>
+        </div>
+        <span class="follow-pill">ติดตาม</span>
+      </a>
+
+      <a class="social-item" data-track="social_instagram" href="https://www.instagram.com/raoronnn/" target="_blank" rel="noreferrer">
+        <div class="social-left">
+          <div class="icon-box ic-ig">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg>
+          </div>
+          <div>
+            <div class="s-name">Instagram</div>
+            <div class="s-handle">@raoronnn</div>
+          </div>
+        </div>
+        <span class="follow-pill">ติดตาม</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- Latest Episodes -->
+  <div class="sec-head">
+    <h2>ตอนล่าสุด</h2>
+    <span>ปัดดูได้ · 11 ตอน</span>
+  </div>
+  <section class="ep-track" id="epTrack"></section>
+
+  <!-- Feature 2: ส่งเรื่องหลอนจากคนดู -->
+  <section class="story-box">
+    <h3>มีเรื่องหลอนอยากให้ช่องเล่าไหม?</h3>
+    <p>เจอมากับตัวหรือฟังต่อมาจากคนใกล้ชิด ส่งเรื่องมาให้ทีม «เล่าหลอน» นำไปทำแอนิเมชันได้เลย (ใช้นามแฝงได้)</p>
+    <button class="btn-crimson" id="btnOpenStory" data-track="open_submit_story">ส่งเรื่องหลอนของคุณ</button>
+  </section>
+
+  <!-- Feature 5: หมวดของป้ายยา / Affiliate -->
+  <div class="sec-head">
+    <h2>ของแนะนำจากช่อง</h2>
+    <span>ป้ายยาคัดแล้ว</span>
+  </div>
+  <section id="affSection"></section>
+
+  <!-- Contact -->
+  <a class="contact-card" data-track="contact_work" href="https://www.facebook.com/people/%E0%B9%80%E0%B8%A5%E0%B9%88%E0%B8%B2%E0%B8%AB%E0%B8%A5%E0%B8%AD%E0%B8%99/61584634582896/" target="_blank" rel="noreferrer">
+    <div>
+      <div class="contact-title">ติดต่องาน รีวิว สปอนเซอร์</div>
+      <div class="contact-sub">ทักแชทเพจ เล่าหลอน</div>
+    </div>
+    <div class="chev">›</div>
+  </a>
+
+  <!-- Feature 6: Built-in Click/Source Stats Panel (open with ?stats=1) -->
+  <section class="stats-box" id="statsBox">
+    <h4>สถิติการคลิกบนอุปกรณ์นี้ (?stats=1)</h4>
+    <div id="statsBody"></div>
+  </section>
+
+  <footer>
+    <div class="warn">บางเสียง… ไม่ควรขานรับ · บางประตู… ไม่ควรเปิด</div>
+    <div>© 2026 เล่าหลอน · ฟังได้ แต่อย่าหันหลัง</div>
+  </footer>
+</main>
+
+<!-- Submit Story Modal -->
+<dialog id="storyDialog">
+  <form id="storyForm">
+    <h3>ส่งเรื่องหลอนให้ «เล่าหลอน»</h3>
+    <div class="hint">กรอกเสร็จกด «คัดลอกและเปิดแชทเพจ» เพื่อส่งตรงถึงทีมงาน</div>
+    <div class="f-row">
+      <label>ชื่อ หรือ นามแฝง</label>
+      <input id="stName" type="text" placeholder="เช่น นนท์ (ไม่ระบุชื่อจริงก็ได้)" required />
+    </div>
+    <div class="f-row">
+      <label>หัวข้อเรื่อง</label>
+      <input id="stTitle" type="text" placeholder="เช่น เสียงเคาะประตูห้องข้าง ๆ ตีสาม" required />
+    </div>
+    <div class="f-row">
+      <label>เล่าเหตุการณ์</label>
+      <textarea id="stBody" placeholder="เล่าเหตุการณ์ สถานที่ เวลา และจุดที่หลอนที่สุด..." required></textarea>
+    </div>
+    <div class="toast" id="stToast">คัดลอกเรื่องแล้ว! กำลังเปิดเพจ Facebook ให้วางส่งในแชทได้เลยครับ</div>
+    <div class="modal-actions">
+      <button type="button" class="btn-ghost" id="btnCloseStory">ปิด</button>
+      <button type="submit" class="btn-crimson" style="width:auto;padding:9px 16px">คัดลอก &amp; เปิดแชทเพจ</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+// === ตั้งค่าระบบเพิ่มเติม ===
+const CONFIG = {
+  // ถ้าสร้าง Google Forms แล้ว วางลิงก์ตรงนี้ ปุ่ม "ส่งเรื่องหลอน" จะเปิดฟอร์มทันที
+  submitStoryFormUrl: '',
+  // แปะ Google Analytics 4 Measurement ID (เช่น 'G-XXXXXXXXXX') เพื่อเก็บสถิติรวมทุกเครื่องฟรี
+  ga4Id: '',
+  // ลิงก์เพจสำหรับรับเรื่อง/ติดต่องาน
+  facebookPageUrl: 'https://www.facebook.com/people/%E0%B9%80%E0%B8%A5%E0%B9%88%E0%B8%B2%E0%B8%AB%E0%B8%A5%E0%B8%AD%E0%B8%99/61584634582896/'
+};
+
+// === Feature 5: รายการสินค้า Affiliate (เติมทีหลังได้เลย) ===
+// ตัวอย่างเมื่อพร้อมใส่: { name: 'โคมไฟหัวเตียง', price: '฿199', note: 'เปิดไว้กันมืดตอนฟัง', url: 'https://...' }
+const AFFILIATE_ITEMS = [];
+
+const EPISODES = [
+  { ep: 'EP.11', id: 'SfJJ_sgFwas', title: 'อย่าซักผ้าตอนตี 1' },
+  { ep: 'EP.10', id: 'HdFiPUi-4Xw', title: 'พนักงานกะดึก' },
+  { ep: 'EP.9',  id: 'IuULV9fuX0A', title: 'ฟังอีกรอบ' },
+  { ep: 'EP.8',  id: 'hf7OzBJ7S2A', title: 'กระดาษแผ่นสุดท้าย' },
+  { ep: 'EP.7',  id: 'jwWLjy3hBGs', title: 'แม่เรียกให้เปิดรั้ว…แต่แม่ยืนอยู่ข้างหลัง' },
+  { ep: 'EP.6',  id: 'SW6volrV68k', title: 'กฎ 13 ข้อไปรษณีย์เก่า' },
+  { ep: 'EP.5',  id: 'B3a8QRgffSw', title: 'เสียงแม่อยู่ชั้นใต้ดิน' },
+  { ep: 'EP.4',  id: 'Aqvlu4tsqXc', title: 'โรงหนังรอบสุดท้าย 02:17' },
+  { ep: 'EP.3',  id: 'Q3dqpCXcWMw', title: 'ปั๊มน้ำมันตี 3:15 | กฎกะดึกที่ห้ามผิดเวลา' },
+  { ep: 'EP.2',  id: '3qgePywGLf0', title: 'เขาใช้ชีวิตมา 10 ปี จนวันหนึ่งโคมไฟดูผิดรูป' },
+  { ep: 'EP.1',  id: 'cl0D6jfYk_4', title: 'ลิฟต์ชั้นศูนย์ ฉบับสารคดี' }
+];
+
+// Feature 3: Instant YouTube Marathon Playlist URL (plays all 11 full episodes continuously)
+document.getElementById('btnMarathon').href =
+  'https://www.youtube.com/watch_videos?video_ids=' + EPISODES.map(e => e.id).join(',');
+
+// Render Episodes
+document.getElementById('epTrack').innerHTML = EPISODES.map(e => `
+  <a class="ep-card" data-track="ep_${e.ep}" href="https://www.youtube.com/watch?v=${e.id}" target="_blank" rel="noreferrer">
+    <div class="ep-thumb">
+      <img src="https://i.ytimg.com/vi/${e.id}/hqdefault.jpg" alt="${e.title}" loading="lazy" />
+      <span class="ep-badge">${e.ep}</span>
+    </div>
+    <div class="ep-body">
+      <div class="ep-title">${e.title}</div>
+    </div>
+  </a>
+`).join('');
+
+// Feature 5: Render Affiliate section
+const affEl = document.getElementById('affSection');
+if (AFFILIATE_ITEMS.length) {
+  affEl.innerHTML = `<div class="aff-grid">${AFFILIATE_ITEMS.map((item, i) => `
+    <a class="aff-card" data-track="aff_${i+1}" href="${item.url}" target="_blank" rel="noreferrer">
+      <div>
+        <div style="font-weight:700;font-size:14px">${item.name}</div>
+        <div style="font-size:12px;color:#b8a99d;margin-top:3px">${item.note || ''}</div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="color:#fde047;font-weight:700;font-size:13.5px">${item.price || ''}</span>
+        <span style="font-size:12px;color:#93c5fd">ดูสินค้า ↗</span>
+      </div>
+    </a>
+  `).join('')}</div>`;
+} else {
+  affEl.innerHTML = `
+    <div class="aff-empty">
+      <span>กำลังคัดของน่าใช้สำหรับสายฟังหลอนตอนดึก</span>
+      <span class="tag-soon">เร็ว ๆ นี้</span>
+    </div>
+  `;
+}
+
+// Feature 2: Submit Story button + modal
+const storyDlg = document.getElementById('storyDialog');
+document.getElementById('btnOpenStory').addEventListener('click', () => {
+  if (CONFIG.submitStoryFormUrl) {
+    window.open(CONFIG.submitStoryFormUrl, '_blank', 'noopener');
+  } else {
+    document.getElementById('stToast').style.display = 'none';
+    storyDlg.showModal();
+  }
+});
+document.getElementById('btnCloseStory').addEventListener('click', () => storyDlg.close());
+document.getElementById('storyForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const name = document.getElementById('stName').value.trim();
+  const title = document.getElementById('stTitle').value.trim();
+  const body = document.getElementById('stBody').value.trim();
+  const msg = `[ส่งเรื่องหลอน · เล่าหลอน]\nผู้ส่ง: ${name}\nเรื่อง: ${title}\n\n${body}`;
+  try { await navigator.clipboard.writeText(msg); } catch {}
+  document.getElementById('stToast').style.display = 'block';
+  trackEvent('submit_story_sent');
+  setTimeout(() => window.open(CONFIG.facebookPageUrl, '_blank', 'noopener'), 700);
+});
+
+// Feature 6: Analytics (UTM source + GA4 hook + local click counter)
+const STORE_KEY = 'raoron_hub_stats_v1';
+const params = new URLSearchParams(location.search);
+const src = params.get('src') || params.get('utm_source') || (document.referrer ? new URL(document.referrer).hostname : 'direct');
+
+function getStats() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY)) || { visits: 0, sources: {}, clicks: {} }; }
+  catch { return { visits: 0, sources: {}, clicks: {} }; }
+}
+function saveStats(s) {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(s)); } catch {}
+}
+function trackEvent(name) {
+  const s = getStats();
+  s.clicks[name] = (s.clicks[name] || 0) + 1;
+  saveStats(s);
+  if (typeof window.gtag === 'function') window.gtag('event', 'hub_click', { target: name, source: src });
+}
+
+// Record visit
+const initStats = getStats();
+initStats.visits += 1;
+initStats.sources[src] = (initStats.sources[src] || 0) + 1;
+saveStats(initStats);
+
+// Attach click listeners
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-track]');
+  if (el) trackEvent(el.dataset.track);
+});
+
+// Optional GA4 loader if ga4Id is set
+if (CONFIG.ga4Id) {
+  const sc = document.createElement('script');
+  sc.async = true;
+  sc.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(CONFIG.ga4Id)}`;
+  document.head.appendChild(sc);
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function(){ dataLayer.push(arguments); };
+  window.gtag('js', new Date());
+  window.gtag('config', CONFIG.ga4Id);
+}
+
+// Show local stats panel when ?stats=1
+if (params.get('stats') === '1') {
+  const st = getStats();
+  const box = document.getElementById('statsBox');
+  box.classList.add('show');
+  const srcRows = Object.entries(st.sources).map(([k,v]) => `<div class="stats-row"><span>แหล่งที่มา: ${k}</span><strong>${v}</strong></div>`).join('');
+  const clkRows = Object.entries(st.clicks).map(([k,v]) => `<div class="stats-row"><span>คลิก: ${k}</span><strong>${v}</strong></div>`).join('');
+  document.getElementById('statsBody').innerHTML = `
+    <div class="stats-row"><span>เปิดหน้านี้ทั้งหมด (เครื่องนี้)</span><strong>${st.visits}</strong></div>
+    ${srcRows}${clkRows || '<div class="stats-row"><span>ยังไม่มีคลิก</span><strong>0</strong></div>'}
+    <div style="margin-top:8px;color:#93a0b8">หมายเหตุ: สถิติรวมจากคนดูทุกคนต้องใส่ GA4 ID ใน CONFIG.ga4Id หรือใช้ Cloudflare Web Analytics ตอนเผยแพร่</div>
+  `;
+}
+
+// Lightweight falling rain canvas
+const canvas = document.getElementById('rainCanvas');
+const ctx = canvas.getContext('2d');
+let drops = [];
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  drops = Array.from({ length: 65 }, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    l: 12 + Math.random() * 18,
+    v: 5 + Math.random() * 6
+  }));
+}
+function tick() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.strokeStyle = 'rgba(215, 200, 190, 0.35)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (const d of drops) {
+    ctx.moveTo(d.x, d.y);
+    ctx.lineTo(d.x - 1.5, d.y + d.l);
+    d.y += d.v;
+    d.x -= 0.4;
+    if (d.y > canvas.height) { d.y = -d.l; d.x = Math.random() * canvas.width; }
+  }
+  ctx.stroke();
+  requestAnimationFrame(tick);
+}
+window.addEventListener('resize', resize);
+resize();
+tick();
+</script>
+</body>
+</html>
